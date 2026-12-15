@@ -185,7 +185,7 @@ section { position: relative; }
   content: ""; position: absolute; left: 26px; bottom: -12px; width: 16px; height: 12px;
   background: var(--ink); clip-path: polygon(0 0, 100% 0, 30% 100%);
 }
-.recruiter-link { font-family: var(--f-mono); font-size: 12px; font-weight: 700; text-decoration: none; border: 2px dashed var(--ink); padding: 6px 9px; }
+.recruiter-link { font-family: var(--f-mono); font-size: 12px; font-weight: 700; text-decoration: none; border: 2px dashed var(--ink); padding: 6px 9px; background: #fff; }
 .recruiter-link:hover { background: var(--amber); border-style: solid; }
 
 .tabbar { display: none; }
