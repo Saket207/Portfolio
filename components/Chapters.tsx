@@ -68,7 +68,7 @@ export default function Chapters() {
         </div>
       </div>
       {zoom && (
-        <div className="modal" onClick={() => setZoom(null)} role="dialog" aria-label={zoom.alt}>
+        <div data-lenis-prevent className="modal" onClick={() => setZoom(null)} role="dialog" aria-label={zoom.alt}>
           <button className="btn sm coral modal-close" aria-label="Close">✕</button>
           <img src={zoom.src} alt={zoom.alt} />
         </div>

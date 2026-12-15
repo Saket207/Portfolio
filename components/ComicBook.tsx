@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { scrollToY } from "@/lib/scroll";
 import { education, experience, hallOfFame, leadership, patent, profile, roles, skills } from "@/data/profile";
 
 /* ---------- pages ---------- */
@@ -205,7 +206,7 @@ export default function ComicBook() {
     const el = sectionRef.current;
     if (!el) return;
     const total = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: el.offsetTop + (total * (s + 0.5)) / 6.2, behavior: "smooth" });
+    scrollToY(el.offsetTop + (total * (s + 0.5)) / 6.2);
   };
 
   // Desktop: 5 leaves, each with a front and a back page.

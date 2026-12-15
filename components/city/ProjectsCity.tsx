@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { projects } from "@/data/projects";
 import { openStory } from "../story/StoryHost";
 import { GitHubIcon } from "../Icons";
+import { scrollToY } from "@/lib/scroll";
 
 const CityScene = dynamic(() => import("./CityScene"), { ssr: false });
 
@@ -13,6 +14,7 @@ export default function ProjectsCity() {
   const [active, setActive] = useState(0);
   const [mobile, setMobile] = useState(false);
   const [near, setNear] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const touch = useRef<number | null>(null);
   const N = projects.length;
 
@@ -28,9 +30,12 @@ export default function ProjectsCity() {
   useEffect(() => {
     const el = section.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "200px 0px" });
+    // Mount early (shaders compile before you arrive), then keep it mounted and just pause it off-screen.
+    const pre = new IntersectionObserver(([e]) => e.isIntersecting && setMounted(true), { rootMargin: "1200px 0px" });
+    pre.observe(el);
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "100px 0px" });
     io.observe(el);
-    return () => io.disconnect();
+    return () => { io.disconnect(); pre.disconnect(); };
   }, []);
 
   useEffect(() => {
@@ -66,7 +71,7 @@ export default function ProjectsCity() {
     const el = section.current;
     if (!el) return;
     const total = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: el.offsetTop + (total * k) / (N - 1), behavior: "smooth" });
+    scrollToY(el.offsetTop + (total * k) / (N - 1), { duration: 1.6 });
   };
 
   const p = projects[active];
@@ -82,7 +87,7 @@ export default function ProjectsCity() {
           touch.current = null;
         }}
       >
-        <div className="city-canvas">{near && <CityScene pos={pos} active={active} onOpen={openStory} />}</div>
+        <div className="city-canvas">{mounted && <CityScene pos={pos} active={active} onOpen={openStory} running={near} />}</div>
         <div className="city-head">
           <span className="kicker">PROJECTS</span>
           <h2 className="section-title">THE CITY OF<br />12 CHAPTERS</h2>

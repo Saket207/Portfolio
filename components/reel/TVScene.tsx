@@ -13,8 +13,14 @@ export function pickSrc(src: string) {
   return v.canPlayType('video/mp4; codecs="avc1.42E01E"') ? src : src.replace(/\.mp4$/, ".webm");
 }
 
-function useVideoTexture(src: string) {
+function useVideoTexture(src: string, running: boolean) {
   const [tex, setTex] = useState<THREE.Texture | null>(null);
+  const vid = useRef<HTMLVideoElement | null>(null);
+  useEffect(() => {
+    const v = vid.current;
+    if (!v) return;
+    if (running) v.play().catch(() => {}); else v.pause();
+  }, [running, tex]);
   useEffect(() => {
     let alive = true;
     // Show the poster frame until the video can play.
@@ -23,6 +29,7 @@ function useVideoTexture(src: string) {
       if (alive) setTex((cur) => cur ?? t);
     });
     const v = document.createElement("video");
+    vid.current = v;
     v.src = pickSrc(src);
     v.muted = true;
     v.loop = true;
@@ -38,8 +45,8 @@ function useVideoTexture(src: string) {
   return tex;
 }
 
-function TV({ src, onScreen, onPrev, onNext, channel }: { src: string; onScreen: () => void; onPrev: () => void; onNext: () => void; channel: number }) {
-  const tex = useVideoTexture(src);
+function TV({ src, onScreen, onPrev, onNext, channel, running }: { src: string; onScreen: () => void; onPrev: () => void; onNext: () => void; channel: number; running: boolean }) {
+  const tex = useVideoTexture(src, running);
   const g = useRef<THREE.Group>(null);
   const dial1 = useRef<THREE.Mesh>(null);
   const dial2 = useRef<THREE.Mesh>(null);
@@ -118,12 +125,12 @@ function TV({ src, onScreen, onPrev, onNext, channel }: { src: string; onScreen:
   );
 }
 
-export default function TVScene(props: { src: string; channel: number; onScreen: () => void; onPrev: () => void; onNext: () => void }) {
+export default function TVScene({ running, ...props }: { running: boolean; src: string; channel: number; onScreen: () => void; onPrev: () => void; onNext: () => void }) {
   return (
-    <Canvas dpr={[1, 1.75]} camera={{ position: [0, 0.3, 9.2], fov: 42 }}>
+    <Canvas frameloop={running ? "always" : "never"} dpr={[1, 1.5]} camera={{ position: [0, 0.3, 9.2], fov: 42 }}>
       <ambientLight intensity={0.9} />
       <directionalLight position={[4, 6, 6]} intensity={1.4} />
-      <TV {...props} />
+      <TV {...props} running={running} />
     </Canvas>
   );
 }

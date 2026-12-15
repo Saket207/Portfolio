@@ -11,6 +11,7 @@ export default function DemoReel() {
   const [i, setI] = useState(0);
   const [full, setFull] = useState(false);
   const [near, setNear] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const touch = useRef<number | null>(null);
   const clip = reel[i];
@@ -19,9 +20,11 @@ export default function DemoReel() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "150px 0px" });
+    const pre = new IntersectionObserver(([e]) => e.isIntersecting && setMounted(true), { rootMargin: "900px 0px" });
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "60px 0px" });
+    pre.observe(el);
     io.observe(el);
-    return () => io.disconnect();
+    return () => { io.disconnect(); pre.disconnect(); };
   }, []);
 
   return (
@@ -58,8 +61,8 @@ export default function DemoReel() {
               touch.current = null;
             }}
           >
-            {near ? (
-              <TVScene src={clip.src} channel={i} onScreen={() => setFull(true)} onPrev={() => go(-1)} onNext={() => go(1)} />
+            {mounted ? (
+              <TVScene running={near} src={clip.src} channel={i} onScreen={() => setFull(true)} onPrev={() => go(-1)} onNext={() => go(1)} />
             ) : (
               <img className="tv-fallback" src={clip.poster} alt={clip.title} />
             )}
@@ -67,7 +70,7 @@ export default function DemoReel() {
         </div>
       </div>
       {full && (
-        <div className="modal" onClick={() => setFull(false)} role="dialog" aria-label={clip.title}>
+        <div data-lenis-prevent className="modal" onClick={() => setFull(false)} role="dialog" aria-label={clip.title}>
           <button className="btn sm coral modal-close" onClick={() => setFull(false)} aria-label="Close">✕</button>
           <video poster={clip.poster} autoPlay loop muted playsInline controls onClick={(e) => e.stopPropagation()}>
             <source src={clip.src} type="video/mp4" />

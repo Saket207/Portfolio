@@ -316,7 +316,7 @@ function Orbs({ n = 6, c, ring }: { n?: number; c?: string; ring?: boolean }) {
 }
 
 /* ───────── the switchboard ───────── */
-function Shape({ prop }: { prop: Prop }) {
+export function Shape({ prop }: { prop: Prop }) {
   const c = prop.c;
   const n = prop.n ?? 1;
   switch (prop.t) {
@@ -447,7 +447,7 @@ function Shape({ prop }: { prop: Prop }) {
           {[[0, 0, 0, 0.6], [0.6, -0.1, 0, 0.45], [-0.6, -0.1, 0, 0.45], [0.25, 0.3, 0, 0.45]].map(([x, y, z, r], i) => (
             <M key={i} c={c ?? "#fff"} p={[x, y, z]}><sphereGeometry args={[r, 16, 12]} /></M>
           ))}
-          <Label text="SYNC ✓" size={0.22} c="#00C2A8" p={[0, -0.75, 0.3]} />
+          <Label text="SYNCED" size={0.22} c="#00C2A8" p={[0, -0.75, 0.3]} />
         </group>
       );
     case "satellite":
@@ -492,7 +492,7 @@ function Shape({ prop }: { prop: Prop }) {
         <group>
           <M c="#d9c08c" p={[0, 0.6, 0]} s={[0.8, 1, 0.7]}><sphereGeometry args={[0.6, 16, 14]} /></M>
           <M c="#8a6a3a" p={[0, 1.2, 0]}><cylinderGeometry args={[0.12, 0.2, 0.25, 10]} /></M>
-          <Label text="₹" size={0.4} p={[0, 0.6, 0.45]} c="#0d0f14" />
+          <Label text="GRAIN" size={0.2} p={[0, 0.6, 0.45]} c="#0d0f14" />
         </group>
       );
     case "box":
@@ -651,7 +651,7 @@ function Shape({ prop }: { prop: Prop }) {
       return (
         <group>
           <mesh geometry={geo}><meshToonMaterial color={c} gradientMap={gradient()} /><Outlines thickness={0.035} color={INK} /></mesh>
-          <Label text="✓" size={0.8} c="#ffffff" p={[0, 0, 0.32]} />
+          <Label text="OK" size={0.5} c="#ffffff" p={[0, 0, 0.32]} />
         </group>
       );
     }
@@ -781,6 +781,16 @@ function Crop({ x, z, c, mode, i }: { x: number; z: number; c: string; mode?: st
     </group>
   );
 }
+
+/* Rough height of each prop, so a label can sit just above it. */
+export const TOP: Partial<Record<Prop["t"], number>> = {
+  person: 2.5, house: 2.9, building: 4.3, hospital: 3.5, desk: 1.3, laptop: 0.9, phone: 0.9, scanner: 0.9, screen: 1.65,
+  cabinet: 2.0, door: 3.3, ladder: 3.8, clock: 1.0, field: 0.4, crops: 1.1, sun: 1.6, cloud: 0.9, satellite: 0.7, tower: 4.0,
+  chain: 0.8, coins: 1.2, vault: 2.2, sack: 1.5, box: 0.7, qr: 0.9, tube: 1.0, conveyor: 0.5, radar: 1.5, dial: 1.3,
+  orbs: 1.5, qubits: 1.8, wave: 0.7, tree: 3.2, book: 0.9, gate: 0.8, led: 0.9, chest: 1.3, rocket: 1.5, form: 1.6,
+  puzzle: 1.2, stones: 0.6, modules: 4.0, bars: 3.0, shield: 1.2, stamp: 1.7, paper: 1.0, map: 0.6, pin: 1.0, envelope: 0.7,
+  chat: 1.9, lock: 1.0, truck: 1.8, strip: 0.5, stars: 1, label: 0.7, machine: 2.9, wallet: 0.6, loop: 0.8, portal: 1.6,
+};
 
 export default function PropView({ prop, index }: { prop: Prop; index: number }) {
   return (

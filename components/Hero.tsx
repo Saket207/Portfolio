@@ -1,5 +1,5 @@
 import { profile } from "@/data/profile";
-import StatusChip from "./StatusChip";
+import HeroArt from "./hero/HeroArt";
 import { GitHubIcon, LeetCodeIcon, LinkedInIcon, MailIcon } from "./Icons";
 
 export default function Hero() {
@@ -10,8 +10,8 @@ export default function Hero() {
         <h1 className="title hero-name" style={{ position: "relative", marginTop: 18 }}>
           <span className="outline-text">{profile.first}</span>
           <span className="outline-teal">{profile.last}</span>
-          <span className="alias" title="My secret identity">
-            a.k.a. FITRATT
+          <span className="alias neon-sign" title="My secret identity">
+            a.k.a. <b>FITRATT</b>
           </span>
         </h1>
         <div className="hero-sub">
@@ -33,25 +33,7 @@ export default function Hero() {
         </div>
         <div className="hero-foot">ISSUE #207 · ENGINEER EDITION · SCROLL ↓</div>
       </div>
-      <div className="hero-right">
-        <div className="hero-art">
-          <div className="rays" />
-          <div className="hero-burst">
-            <div className="b1 burst" />
-            <div className="b2 burst" />
-          </div>
-          
-            
-            <img className="hero-photo" src="/img/hero/saket.webp" alt="Saket Kumar" width={900} height={989} fetchPriority="high" />
-          
-        </div>
-        <div className="sfx hero-zap">ZAP!</div>
-        <div className="speech hero-speech">
-          <div>BUILD.<br />SHIP.<br /><span className="w">WIN.</span></div>
-        </div>
-        <div className="hero-sticker burst">12<br />PROJECTS<br />SHIPPED</div>
-        <StatusChip />
-      </div>
+      <HeroArt />
     </section>
   );
 }

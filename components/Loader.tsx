@@ -1,49 +1,40 @@
 "use client";
 import { useEffect, useState } from "react";
 
-const lines = [
-  "Compiling neurons…",
-  "Training NeuroSense…",
-  "Deploying smart contracts…",
-  "Resolving 150+ LeetCode problems…",
-  "Inking Issue #207…",
-];
-
+/* Intro: SAKET punches in → blurs away → FITRATT buzzes on in neon → the panel wipes open. ~2.9s, once per visit, tap to skip. */
 export default function Loader() {
   const [show, setShow] = useState(true);
-  const [done, setDone] = useState(false);
-  const [i, setI] = useState(0);
-  const [pct, setPct] = useState(8);
+  const [out, setOut] = useState(false);
 
   useEffect(() => {
     if (sessionStorage.getItem("sk-loaded") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setShow(false);
       return;
     }
-    const t1 = setInterval(() => setI((x) => (x + 1) % lines.length), 380);
-    const t2 = setInterval(() => setPct((p) => Math.min(100, p + 9 + Math.random() * 12)), 120);
-    const finish = () => {
-      setPct(100);
-      setTimeout(() => setDone(true), 250);
-      setTimeout(() => setShow(false), 800);
-      sessionStorage.setItem("sk-loaded", "1");
-    };
-    const t3 = setTimeout(finish, 1700);
-    return () => { clearInterval(t1); clearInterval(t2); clearTimeout(t3); };
+    sessionStorage.setItem("sk-loaded", "1");
+    document.documentElement.style.overflow = "hidden";
+    const t1 = setTimeout(() => setOut(true), 2900);
+    const t2 = setTimeout(() => { setShow(false); document.documentElement.style.overflow = ""; }, 3600);
+    return () => { clearTimeout(t1); clearTimeout(t2); document.documentElement.style.overflow = ""; };
   }, []);
 
   if (!show) return null;
+  const skip = () => { setOut(true); setTimeout(() => { setShow(false); document.documentElement.style.overflow = ""; }, 650); };
   return (
-    <div className={`loader ${done ? "done" : ""}`} aria-hidden="true">
-      <div className="loader-inner">
-        <div className="cube-wrap">
-          <div className="cube">
-            <div>SK</div><div>#207</div><div>SK</div><div>AI</div><div>⚡</div><div>SK</div>
-          </div>
+    <div className={`intro ${out ? "out" : ""}`} onClick={skip} aria-hidden="true">
+      <div className="intro-stage">
+        <div className="intro-saket">
+          {"SAKET".split("").map((c, i) => <span key={i} style={{ animationDelay: `${0.12 + i * 0.07}s` }}>{c}</span>)}
         </div>
-        <div className="loader-line">&gt; {lines[i]}</div>
-        <div className="loader-bar"><i style={{ width: `${pct}%` }} /></div>
+        <div className="intro-neon">
+          <small>a.k.a.</small>
+          <div className="intro-fit">
+            {"FITRATT".split("").map((c, i) => <span key={i} style={{ animationDelay: `${1.35 + [0, 0.18, 0.06, 0.3, 0.12, 0.24, 0.36][i]}s` }}>{c}</span>)}
+          </div>
+          <div className="intro-sub">SAKET KUMAR · ISSUE #207</div>
+        </div>
       </div>
+      <div className="intro-skip">TAP TO SKIP</div>
     </div>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { AdaptiveDpr, Stars } from "@react-three/drei";
-import { useEffect, useMemo, useRef } from "react";
+import { Stars } from "@react-three/drei";
+import { memo, Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { Beat, Env } from "@/data/projects";
-import PropView from "./Props";
+import type { Narration } from "@/data/narration";
+import PropView, { TOP } from "./Props";
 
 const ENV: Record<Env, { bg: string; ground: string; ring: string; light: number }> = {
   day: { bg: "#bfe9ff", ground: "#f2efe6", ring: "#00C2A8", light: 1.1 },
@@ -35,24 +36,55 @@ function Rig({ cam }: { cam: [number, number, number] }) {
     return Math.max(1, need / cam[2]);
   }, [size, camera, cam]);
   const target = useMemo(() => new THREE.Vector3(), []);
-  useFrame((_, dt) => {
-    target.set(cam[0] + pointer.current.x * 0.6, cam[1] - pointer.current.y * 0.3, cam[2] * fit);
-    camera.position.lerp(target, Math.min(1, dt * 2.5));
+  const born = useRef(-1);
+  useFrame(({ clock }, dt) => {
+    const t = clock.getElapsedTime();
+    if (born.current < 0) born.current = t;
+    const age = t - born.current;
+    // slow cinematic drift + push-in, so every panel feels alive without touching anything
+    const push = 1 - Math.min(0.12, age * 0.012);
+    target.set(cam[0] + pointer.current.x * 0.6 + Math.sin(t * 0.25) * 1.1, cam[1] - pointer.current.y * 0.3 + Math.sin(t * 0.33) * 0.2, cam[2] * fit * push);
+    camera.position.lerp(target, 1 - Math.exp(-dt * 2.2));
     camera.lookAt(0, 1.4, 0);
   });
   return null;
 }
 
-export default function StoryStage({ beat, beatKey }: { beat: Beat; beatKey: string }) {
+/** Projects 3D anchor points to screen space and moves the HTML labels there every frame (no React re-render). */
+function TagProjector({ anchors, els }: { anchors: THREE.Vector3[]; els: React.MutableRefObject<(HTMLDivElement | null)[]> }) {
+  const { camera, size } = useThree();
+  const v = useMemo(() => new THREE.Vector3(), []);
+  useFrame(() => {
+    anchors.forEach((a, i) => {
+      const el = els.current[i];
+      if (!el) return;
+      v.copy(a).project(camera);
+      const x = (v.x * 0.5 + 0.5) * size.width, y = (-v.y * 0.5 + 0.5) * size.height;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+      el.style.visibility = v.z > 1 ? "hidden" : "visible";
+    });
+  });
+  return null;
+}
+
+function StoryStage({ beat, beatKey, narr }: { beat: Beat; beatKey: string; narr?: Narration }) {
   const env = ENV[beat.env];
   const cam = beat.cam ?? [0, 3.4, 10];
+  const tagEls = useRef<(HTMLDivElement | null)[]>([]);
+  const tags = useMemo(() => (narr?.tags ?? []).flatMap(([idx, text], k) => {
+    const p = beat.props[idx];
+    if (!p) return [];
+    const [x, y, z] = p.p ?? [0, 0, 0];
+    return [{ text, k, pos: new THREE.Vector3(x, y + (TOP[p.t] ?? 1.2) * (p.s ?? 1) + 0.3, z) }];
+  }), [narr, beat]);
+  const anchors = useMemo(() => tags.map((t) => t.pos), [tags]);
   return (
+    <>
     <Canvas
-      dpr={[1, 1.75]}
+      dpr={[1, 1.5]}
       camera={{ position: [cam[0], cam[1] + 2, cam[2] * 1.4], fov: 42 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
-      <AdaptiveDpr pixelated />
       <color attach="background" args={[env.bg]} />
       <fog attach="fog" args={[env.bg, 18, 40]} />
       <ambientLight intensity={0.7 * env.light} />
@@ -68,12 +100,23 @@ export default function StoryStage({ beat, beatKey }: { beat: Beat; beatKey: str
         <ringGeometry args={[8.7, 9, 64]} />
         <meshBasicMaterial color={env.ring} />
       </mesh>
+      <Suspense fallback={null}>
       <group key={beatKey}>
-        {beat.props.map((p, i) => (
-          <PropView key={i} prop={p} index={i} />
-        ))}
+        {beat.props.map((p, i) => <PropView key={i} prop={p} index={i} />)}
       </group>
-      <Rig cam={cam} />
+      </Suspense>
+      <Rig key={beatKey} cam={cam} />
+      <TagProjector anchors={anchors} els={tagEls} />
     </Canvas>
+    <div className="tag-layer" key={beatKey}>
+      {tags.map((t, i) => (
+        <div key={i} className="prop-tag-wrap" ref={(el) => { tagEls.current[i] = el; }}>
+          <div className="prop-tag" style={{ animationDelay: `${0.8 + t.k * 0.45}s` }}>{t.text}</div>
+        </div>
+      ))}
+    </div>
+    </>
   );
 }
+
+export default memo(StoryStage);

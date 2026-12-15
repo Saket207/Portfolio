@@ -8,11 +8,11 @@ A comic-book portfolio for Saket Kumar (aka Fitratt): full-stack, AI/ML and bloc
 
 | Section | What it does |
 | --- | --- |
-| Loader | Spinning 3D "SK" cube with engineer one-liners (first visit only). |
-| Hero | Name, a.k.a. FITRATT sticker, resume download, GitHub / LinkedIn / LeetCode / email. |
+| Intro | "SAKET" punches in, blurs away, and "FITRATT" flickers on in neon, then the panel wipes open (first visit per session, tap to skip). |
+| Hero | Name, neon a.k.a. FITRATT sign, resume download, links. Behind the photo, an interactive 3D scene: shapes dodge the pointer/finger, a tap fires a shockwave, a comic word and a new speech bubble. |
 | About (comic book) | A CSS-3D comic book whose pages turn as you scroll (swipe on phones): Who am I, Origin, Arsenal (skills), Missions log, Squad (clubs), Hall of Fame, Patent, back cover. All text is real HTML. |
 | Projects (3D city) | A night city in WebGL. Scroll drives the camera past 12 billboards (swipe/arrows on phones). The dossier card shows details; click a billboard to play its story. |
-| Story mode | Each project is a chapter told in 3-4 animated 3D panels (problem → why it hurts → the build → the result) with captions, speech bubbles and sound effects. Arrow keys, scroll, swipe, or "Skip to result". |
+| Story mode | Each project is a chapter told in 3-4 animated 3D panels (problem → why it hurts → the build → the result). It plays by itself: subtitles appear line by line, labels point at the 3D objects, then it rolls into the next chapter. Pause, skip, arrows, swipe also work. Narration lives in `data/narration.ts`. |
 | Every chapter, in detail | Full case-file cards for all 12 projects with metrics, highlights, stack, README screenshots and GitHub links. Filterable. |
 | Demo reel | A 3D retro TV playing trimmed clips from the project READMEs. |
 | Contact | Copy-email button, links, and a message form. |
@@ -20,6 +20,13 @@ A comic-book portfolio for Saket Kumar (aka Fitratt): full-stack, AI/ML and bloc
 | `/recruiter` | Everything as fast plain text. |
 
 Easter egg: type `fitratt` anywhere, or tap the SK logo 5 times.
+
+## Performance notes
+
+- Smooth wheel scrolling via Lenis (touch keeps native momentum).
+- Every 3D canvas mounts early and pauses (`frameloop="never"`) when off-screen; the demo video pauses too.
+- The city draws its buildings, outlines, road marks, lamps and cars as instanced meshes.
+- The hero 3D loads after first paint, with lighter settings on phones and low-core devices.
 
 ## Run locally
 

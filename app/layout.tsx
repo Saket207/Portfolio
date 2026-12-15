@@ -11,6 +11,7 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import Nav from "@/components/Nav";
 import EasterEgg from "@/components/EasterEgg";
+import SmoothScroll from "@/components/SmoothScroll";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://saket-kumar.vercel.app";
 
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main id="main">{children}</main>
         <EasterEgg />
+        <SmoothScroll />
         <Analytics />
       </body>
     </html>
