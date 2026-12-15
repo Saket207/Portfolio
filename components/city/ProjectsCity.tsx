@@ -1,0 +1,119 @@
+"use client";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { projects } from "@/data/projects";
+import { openStory } from "../story/StoryHost";
+import { GitHubIcon } from "../Icons";
+
+const CityScene = dynamic(() => import("./CityScene"), { ssr: false });
+
+export default function ProjectsCity() {
+  const section = useRef<HTMLElement>(null);
+  const pos = useRef(0);
+  const [active, setActive] = useState(0);
+  const [mobile, setMobile] = useState(false);
+  const [near, setNear] = useState(false);
+  const touch = useRef<number | null>(null);
+  const N = projects.length;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 860px)");
+    const set = () => setMobile(mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, []);
+
+  // Only run the 3D city while it is on (or close to) the screen.
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "200px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (mobile) return;
+    const onScroll = () => {
+      const el = section.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const total = el.offsetHeight - window.innerHeight;
+      const p = Math.min(1, Math.max(0, -r.top / total));
+      pos.current = p * (N - 1);
+      setActive(Math.round(pos.current));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [mobile, N]);
+
+  const tabs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const b = tabs.current?.children[active] as HTMLElement | undefined;
+    const box = tabs.current;
+    if (b && box) box.scrollTo({ left: b.offsetLeft - box.clientWidth / 2 + b.clientWidth / 2, behavior: "smooth" });
+  }, [active]);
+
+  const goTo = (i: number) => {
+    const k = Math.max(0, Math.min(N - 1, i));
+    if (mobile) {
+      pos.current = k;
+      setActive(k);
+      return;
+    }
+    const el = section.current;
+    if (!el) return;
+    const total = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: el.offsetTop + (total * k) / (N - 1), behavior: "smooth" });
+  };
+
+  const p = projects[active];
+  return (
+    <section id="projects" ref={section} className="city-section" aria-label="Projects">
+      <div
+        className="city-sticky"
+        onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (!mobile || touch.current == null) return;
+          const dx = e.changedTouches[0].clientX - touch.current;
+          if (Math.abs(dx) > 45) goTo(active + (dx < 0 ? 1 : -1));
+          touch.current = null;
+        }}
+      >
+        <div className="city-canvas">{near && <CityScene pos={pos} active={active} onOpen={openStory} />}</div>
+        <div className="city-head">
+          <span className="kicker">PROJECTS</span>
+          <h2 className="section-title">THE CITY OF<br />12 CHAPTERS</h2>
+        </div>
+
+        <aside className="dossier" aria-live="polite">
+          <div className="d-top"><span>DOSSIER {String(p.num).padStart(2, "0")}</span><span>{p.category.toUpperCase()}</span></div>
+          <h3>{p.name}</h3>
+          <div className="chap">Chapter {p.num}: &ldquo;{p.chapter}&rdquo;</div>
+          <p>{p.oneLiner}</p>
+          <div className="metric">&gt; {p.metrics[0].k}: <b>{p.metrics[0].v}</b></div>
+          <div className="chips">{p.stack.slice(0, 6).map((s) => <span className="chip" key={s}>{s}</span>)}</div>
+          <div className="dossier-actions">
+            <button className="btn sm ink" onClick={() => openStory(p.id)}>▶ Play story</button>
+            <a className="btn sm" href={p.repo} target="_blank" rel="noreferrer"><GitHubIcon className="ic" /> GitHub</a>
+          </div>
+        </aside>
+
+        <div className="city-arrows">
+          <button onClick={() => goTo(active - 1)} aria-label="Previous project">◀</button>
+          <button onClick={() => goTo(active + 1)} aria-label="Next project">▶</button>
+        </div>
+        <div className="city-hint">SCROLL TO DRIVE DOWN THE STREET · CLICK A BILLBOARD TO PLAY ITS STORY</div>
+        <div className="city-tabs" role="tablist" ref={tabs}>
+          {projects.map((q, i) => (
+            <button key={q.id} className={i === active ? "on" : ""} onClick={() => goTo(i)} role="tab" aria-selected={i === active}>
+              <span className="n">{q.num}</span>{q.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,80 @@
+"use client";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { reel } from "@/data/projects";
+import { GitHubIcon } from "../Icons";
+import Reveal from "../Reveal";
+
+const TVScene = dynamic(() => import("./TVScene"), { ssr: false });
+
+export default function DemoReel() {
+  const [i, setI] = useState(0);
+  const [full, setFull] = useState(false);
+  const [near, setNear] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const touch = useRef<number | null>(null);
+  const clip = reel[i];
+  const go = (d: number) => setI((x) => (x + d + reel.length) % reel.length);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "150px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <section className="reel section-pad bg-grid" id="reel" aria-label="Demo reel">
+      <div className="container">
+        <Reveal>
+          <span className="kicker">DEMO REEL</span>
+          <h2 className="section-title">SEE IT <span style={{ color: "var(--coral)" }}>RUN</span></h2>
+          <p className="section-sub">Real clips from my project READMEs, trimmed to the good part. Turn the dials or swipe to change channel, tap the screen to watch it big.</p>
+        </Reveal>
+        <div className="reel-grid" style={{ marginTop: 30 }}>
+          <div className="panel reel-card">
+            <span className="chip" style={{ background: "var(--amber)" }}>{clip.tag}</span>
+            <h3>{clip.title}</h3>
+            <p style={{ margin: 0 }}>{clip.text}</p>
+            <div className="reel-controls">
+              <button className="reel-arrow" onClick={() => go(-1)} aria-label="Previous clip">◀</button>
+              <span className="reel-count">CLIP {i + 1} / {reel.length}</span>
+              <button className="reel-arrow" onClick={() => go(1)} aria-label="Next clip">▶</button>
+            </div>
+            <div className="reel-controls">
+              <button className="btn sm teal" onClick={() => setFull(true)}>▶ Watch full screen</button>
+              <a className="btn sm" href={clip.repo} target="_blank" rel="noreferrer"><GitHubIcon className="ic" /> Code</a>
+            </div>
+          </div>
+          <div
+            className="tv-stage"
+            ref={ref}
+            onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              if (touch.current == null) return;
+              const dx = e.changedTouches[0].clientX - touch.current;
+              if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1);
+              touch.current = null;
+            }}
+          >
+            {near ? (
+              <TVScene src={clip.src} channel={i} onScreen={() => setFull(true)} onPrev={() => go(-1)} onNext={() => go(1)} />
+            ) : (
+              <img className="tv-fallback" src={clip.poster} alt={clip.title} />
+            )}
+          </div>
+        </div>
+      </div>
+      {full && (
+        <div className="modal" onClick={() => setFull(false)} role="dialog" aria-label={clip.title}>
+          <button className="btn sm coral modal-close" onClick={() => setFull(false)} aria-label="Close">✕</button>
+          <video poster={clip.poster} autoPlay loop muted playsInline controls onClick={(e) => e.stopPropagation()}>
+            <source src={clip.src} type="video/mp4" />
+            <source src={clip.src.replace(".mp4", ".webm")} type="video/webm" />
+          </video>
+        </div>
+      )}
+    </section>
+  );
+}
