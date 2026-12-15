@@ -13,7 +13,7 @@ import Nav from "@/components/Nav";
 import EasterEgg from "@/components/EasterEgg";
 import SmoothScroll from "@/components/SmoothScroll";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://saket-kumar.vercel.app";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://madebysaket.xyz";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
