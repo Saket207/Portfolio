@@ -33,7 +33,7 @@ export default function DemoReel() {
         <Reveal>
           <span className="kicker">DEMO REEL</span>
           <h2 className="section-title">SEE IT <span style={{ color: "var(--coral)" }}>RUN</span></h2>
-          <p className="section-sub">Real clips from my project READMEs, trimmed to the good part. Turn the dials or swipe to change channel, tap the screen to watch it big.</p>
+          <p className="section-sub">Real clips from my project demos, trimmed to the good part. Turn the dials or swipe to change channel, tap the screen to watch it big, or open the full demo with voice.</p>
         </Reveal>
         <div className="reel-grid" style={{ marginTop: 30 }}>
           <div className="panel reel-card">
@@ -48,6 +48,9 @@ export default function DemoReel() {
             <div className="reel-controls">
               <button className="btn sm teal" onClick={() => setFull(true)}>▶ Watch full screen</button>
               <a className="btn sm" href={clip.repo} target="_blank" rel="noreferrer"><GitHubIcon className="ic" /> Code</a>
+              {clip.full && (
+                <a className="btn sm coral" href={clip.full} target="_blank" rel="noreferrer">🎧 Full demo with voice</a>
+              )}
             </div>
           </div>
           <div

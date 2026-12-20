@@ -69,4 +69,10 @@ export const narration: Record<string, Narration[]> = {
     { lines: ["GrainLoop connects farmers directly with customers.", "Ramu lists his grain online, and the family orders straight from him.", "No middlemen in between."], tags: [[1, "Ramu's farm"], [2, "Family's home"], [3, "Direct link"]] },
     { lines: ["Ramu earns more, and the family pays less.", "This was step one. Next, Ramu needed protection from bad weather…", "…which became Chapter 3: InsureChain."], tags: [[1, "Fair earnings"], [2, "Ramu"]] },
   ],
+  arthsetu: [
+    { lines: ["Meet Neha. She runs a small startup with an AI support bot.", "Customers love the bot, but the AI bill grows every month.", "This month it is higher again, and nobody knows why."], tags: [[2, "Neha, founder"], [3, "Monthly AI bill"], [4, "Money going out"]] },
+    { lines: ["The team picked the biggest AI model at launch and never changed it.", "Even simple jobs, like tagging tickets, go to the most expensive model.", "Nobody has time to compare 19 models and their prices."], tags: [[0, "The most expensive model"], [2, "No time to check"], [3, "The team"]] },
+    { lines: ["With Arthsetu, Neha just describes her app in plain English.", "An AI fills in the form. Plain code then does all the maths, the same every time.", "It tries four ways to save: a cheaper model, caching, batch pricing and routing."], tags: [[0, "Plain English"], [1, "The form, filled in"], [2, "Four ways to save"], [3, "Savings found"]] },
+    { lines: ["Her report shows the bill going from $4,554 to $562 a month, 88% less.", "Every price links to its official source, so her boss can check it.", "She shares the link, and a waiting clock shows what each day of delay costs."], tags: [[0, "Real Arthsetu report"], [1, "Money saved"], [2, "Neha, relieved"]] },
+  ],
 };
