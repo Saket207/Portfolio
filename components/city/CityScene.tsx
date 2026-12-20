@@ -28,6 +28,7 @@ const emblems: Record<string, Prop> = {
   "chain-of-custody": { t: "chain", n: 3, c: "#3D5AFE" },
   hematrust: { t: "tube", c: "#c1121f" },
   grainloop: { t: "sack" },
+  arthsetu: { t: "coins", n: 6, c: "#3D5AFE" },
 };
 
 function seeded(seed: number) {
@@ -279,7 +280,7 @@ function Billboard({ i, active, onOpen }: { i: number; active: boolean; onOpen: 
         </group>
       </group>
       <group ref={emblem} position={[0, 8.6, 0]} scale={0.62}>
-        <Shape prop={emblems[p.id]} />
+        {emblems[p.id] && <Shape prop={emblems[p.id]} />}
       </group>
       {active && <Sparkles count={26} scale={[7, 5, 2]} position={[0, 5.6, 0.6]} size={5} speed={0.6} color={p.accent} />}
     </group>
