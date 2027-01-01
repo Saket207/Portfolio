@@ -19,12 +19,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: "Saket Kumar · Full-Stack + AI Engineer · Issue #207",
   description:
-    "Saket Kumar (aka Fitratt): full-stack, AI/ML and blockchain engineer from DSCE Bengaluru. 12 projects told as comic chapters, a published patent and a first-prize hackathon win.",
+    "Saket Kumar (aka Fitratt): full-stack, AI/ML and blockchain engineer from DSCE Bengaluru. 13 projects told as comic chapters, a published patent and a first-prize hackathon win.",
   keywords: ["Saket Kumar", "portfolio", "full-stack developer", "AI engineer", "blockchain", "React", "FastAPI", "DSCE", "Bengaluru"],
   authors: [{ name: "Saket Kumar" }],
   openGraph: {
     title: "Saket Kumar · Issue #207",
-    description: "Full-stack + AI engineer. 12 projects, told as comic chapters.",
+    description: "Full-stack + AI engineer. 13 projects, told as comic chapters.",
     images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Saket Kumar comic-style portfolio" }],
     type: "website",
   },

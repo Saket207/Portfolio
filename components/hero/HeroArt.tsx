@@ -11,7 +11,7 @@ const bubbles: [string, string, string][] = [
   ["TAP", "AGAIN!", "⚡"],
   ["PATENT", "PUBLISHED", "✓"],
   ["1st", "PRIZE", "WIN!"],
-  ["12", "PROJECTS", "SHIPPED"],
+  ["13", "PROJECTS", "SHIPPED"],
   ["AKA", "FITRATT", "GG!"],
 ];
 const words = ["POW!", "ZAP!", "BOOM!", "WHAM!", "KA-POW!", "BZZT!", "SHIP IT!"];
@@ -105,8 +105,8 @@ export default function HeroArt() {
       <div className="speech hero-speech" key={b}>
         <div>{l1}<br />{l2}<br /><span className="w">{l3}</span></div>
       </div>
-      <div className="hero-sticker burst">12<br />PROJECTS<br />SHIPPED</div>
-      <div className="hero-hint">{ready ? "TAP / HOVER ME ✦" : ""}</div>
+      <div className="hero-sticker burst">13<br />PROJECTS<br />SHIPPED</div>
+      <div className="hero-hint">{ready ? <>TAP<span className="hover-word"> / HOVER</span> ME ✦</> : ""}</div>
       <StatusChip />
     </div>
   );

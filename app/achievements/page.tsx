@@ -39,7 +39,7 @@ export default function Achievements() {
         <div className="container issues">
           <span className="kicker">HALL OF FAME</span>
           <h1 className="section-title" style={{ marginTop: 16 }}>THE ACHIEVEMENTS<br /><span className="outline-teal">ANTHOLOGY</span></h1>
-          <p className="section-sub">Six short issues: the wins, the patent, the internship and the clubs. Use the radar (bottom right) to jump between issues.</p>
+          <p className="section-sub">Six short issues: the wins, the patent, the internship and the clubs. Use the radar to jump between issues.</p>
 
           <article className="issue" id="bioforge">
             <div className="issue-head"><span className="no">ISSUE #1</span><h2>BIOFORGE HACKATHON 2026</h2></div>
@@ -133,7 +133,7 @@ export default function Achievements() {
               <div className="cpanel w2"><h3>CGPA 9.45</h3><p>B.E. CSE (Internet &amp; Cyber Security), Dayananda Sagar College of Engineering, 2024 to present.</p></div>
               <div className="cpanel w2 teal">
                 <h3>Keep reading</h3>
-                <p>The projects are told as 12 comic chapters on the home page.</p>
+                <p>The projects are told as 13 comic chapters on the home page.</p>
                 <Link className="btn sm" href="/#projects">Go to projects →</Link>
               </div>
             </div>

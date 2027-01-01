@@ -1,15 +1,16 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { projects } from "@/data/projects";
+import { liveLabel, projects } from "@/data/projects";
 import { openStory } from "../story/StoryHost";
 import { GitHubIcon } from "../Icons";
-import { scrollToY } from "@/lib/scroll";
+import { dwell, scrollToY } from "@/lib/scroll";
 
 const CityScene = dynamic(() => import("./CityScene"), { ssr: false });
 
 export default function ProjectsCity() {
   const section = useRef<HTMLElement>(null);
+  const sticky = useRef<HTMLDivElement>(null);
   const pos = useRef(0);
   const [active, setActive] = useState(0);
   const [mobile, setMobile] = useState(false);
@@ -39,10 +40,20 @@ export default function ProjectsCity() {
   }, []);
 
   useEffect(() => {
-    if (mobile) return;
+    let idle = 0;
     const onScroll = () => {
       const el = section.current;
       if (!el) return;
+      if (mobile) {
+        // Phones: the finger drives the camera, and it parks at the nearest billboard when you stop.
+        const run = el.offsetHeight - (sticky.current?.offsetHeight ?? window.innerHeight);
+        const q = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / run));
+        pos.current = Math.min(N - 1, dwell(q * (N - 1), 0.2));
+        setActive(Math.round(pos.current));
+        clearTimeout(idle);
+        idle = window.setTimeout(() => { pos.current = Math.round(pos.current); }, 160);
+        return;
+      }
       const r = el.getBoundingClientRect();
       const total = el.offsetHeight - window.innerHeight;
       const p = Math.min(1, Math.max(0, -r.top / total));
@@ -51,7 +62,7 @@ export default function ProjectsCity() {
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => { clearTimeout(idle); window.removeEventListener("scroll", onScroll); };
   }, [mobile, N]);
 
   const tabs = useRef<HTMLDivElement>(null);
@@ -63,15 +74,10 @@ export default function ProjectsCity() {
 
   const goTo = (i: number) => {
     const k = Math.max(0, Math.min(N - 1, i));
-    if (mobile) {
-      pos.current = k;
-      setActive(k);
-      return;
-    }
     const el = section.current;
     if (!el) return;
-    const total = el.offsetHeight - window.innerHeight;
-    scrollToY(el.offsetTop + (total * k) / (N - 1), { duration: 1.6 });
+    const total = el.offsetHeight - (mobile && sticky.current ? sticky.current.offsetHeight : window.innerHeight);
+    scrollToY(el.offsetTop + (total * k) / (N - 1), { duration: mobile ? 0.9 : 1.6 });
   };
 
   const p = projects[active];
@@ -79,6 +85,7 @@ export default function ProjectsCity() {
     <section id="projects" ref={section} className="city-section" aria-label="Projects">
       <div
         className="city-sticky"
+        ref={sticky}
         onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           if (!mobile || touch.current == null) return;
@@ -90,8 +97,10 @@ export default function ProjectsCity() {
         <div className="city-canvas">{mounted && <CityScene pos={pos} active={active} onOpen={openStory} running={near} />}</div>
         <div className="city-head">
           <span className="kicker">PROJECTS</span>
-          <h2 className="section-title">THE CITY OF<br />12 CHAPTERS</h2>
+          <h2 className="section-title">THE CITY OF<br />{N} CHAPTERS</h2>
         </div>
+
+        <a className="city-skip" href="#chapters">Skip ↓</a>
 
         <aside className="dossier" aria-live="polite">
           <div className="d-top"><span>DOSSIER {String(p.num).padStart(2, "0")}</span><span>{p.category.toUpperCase()}</span></div>
@@ -102,6 +111,7 @@ export default function ProjectsCity() {
           <div className="chips">{p.stack.slice(0, 6).map((s) => <span className="chip" key={s}>{s}</span>)}</div>
           <div className="dossier-actions">
             <button className="btn sm ink" onClick={() => openStory(p.id)}>▶ Play story</button>
+            {p.live && <a className="btn sm teal" href={p.live.url} target="_blank" rel="noreferrer">{liveLabel[p.live.kind]} ↗</a>}
             <a className="btn sm" href={p.repo} target="_blank" rel="noreferrer"><GitHubIcon className="ic" /> GitHub</a>
           </div>
         </aside>

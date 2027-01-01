@@ -4,7 +4,8 @@
  * - two extruded 3D burst stars that tilt toward your pointer / finger
  * - floating toon shapes that dodge the pointer and get blasted outward on tap, with a shockwave ring */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { PerformanceMonitor } from "@react-three/drei";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
 export type HeroInput = {
@@ -218,14 +219,18 @@ function Shockwave({ input }: { input: React.MutableRefObject<HeroInput> }) {
 }
 
 export default function HeroScene({ input, running, light }: { input: React.MutableRefObject<HeroInput>; running: boolean; light: boolean }) {
+  // Phones have sharp screens: start crisp, and only step down if the phone can't keep up.
+  const phone = typeof window !== "undefined" && window.matchMedia("(max-width: 860px)").matches;
+  const [dpr, setDpr] = useState<number | [number, number]>(phone ? [1, 2] : [1, light ? 1.25 : 1.5]);
   return (
     <Canvas
       frameloop={running ? "always" : "never"}
-      dpr={[1, light ? 1.25 : 1.5]}
+      dpr={dpr}
       camera={{ position: [0, 0, 12], fov: 45 }}
-      gl={{ antialias: !light, alpha: false, powerPreference: "high-performance" }}
+      gl={{ antialias: phone || !light, alpha: false, powerPreference: "high-performance" }}
       style={{ pointerEvents: "none" }}
     >
+      {phone && <PerformanceMonitor onDecline={() => setDpr(1.25)} />}
       <color attach="background" args={[INK]} />
       <ambientLight intensity={0.85} />
       <directionalLight position={[4, 6, 8]} intensity={1.5} />

@@ -16,23 +16,34 @@ export default function Nav() {
   const path = usePathname();
   const [active, setActive] = useState("home");
   const [scrolled, setScrolled] = useState(false);
+  const [away, setAway] = useState(false);
   const taps = useRef<number[]>([]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 30);
+    const phone = window.matchMedia("(max-width: 860px)");
+    const onScroll = () => {
+      setScrolled(window.scrollY > 30);
+      // Phones: the top bar steps aside while the comic book or the city fills the screen.
+      setAway(phone.matches && ["about", "projects"].some((id) => {
+        const r = document.getElementById(id)?.getBoundingClientRect();
+        return !!r && r.top < 40 && r.bottom > 160;
+      }));
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [path]);
 
   useEffect(() => {
     if (path !== "/") {
       setActive(path.startsWith("/achievements") ? "achievements" : "");
       return;
     }
-    const ids = ["home", "about", "projects", "contact"];
+    // The cards, reel and assignments all count as "Projects".
+    const tabOf: Record<string, string> = { chapters: "projects", reel: "projects", assignments: "projects" };
+    const ids = ["home", "about", "projects", "chapters", "reel", "assignments", "contact"];
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(tabOf[e.target.id] ?? e.target.id)),
       { rootMargin: "-45% 0px -50% 0px" }
     );
     ids.forEach((id) => {
@@ -55,7 +66,7 @@ export default function Nav() {
 
   return (
     <>
-      <header className={`nav ${scrolled ? "scrolled" : ""}`}>
+      <header className={`nav ${scrolled ? "scrolled" : ""} ${away ? "away" : ""}`}>
         <Link href="/#home" className="logo" onClick={onLogo} aria-label="Saket Kumar, home">SK</Link>
         <nav aria-label="Main">
           <ul className="nav-links">

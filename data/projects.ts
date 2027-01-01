@@ -54,6 +54,10 @@ export type Project = {
   category: string;
   featured: boolean;
   repo: string;
+  /** A site people can open right now. kind "tour" = click-through tour, not the full app. */
+  live?: { url: string; kind: "app" | "demo" | "tour" };
+  /** Full demo video with voice. */
+  video?: string;
   accent: string;
   stack: string[];
   metrics: { k: string; v: string }[];
@@ -85,6 +89,7 @@ export const projects: Project[] = [
     category: "AI · Healthcare",
     featured: true,
     repo: "https://github.com/Saket207/NeuroSense",
+    video: "https://cdn.jsdelivr.net/gh/Saket207/NeuroSense@a56f963488fab4553b263157abf0a4bac6a5ef6a/docs/demo.mp4",
     accent: TEAL,
     stack: ["React", "TypeScript", "FastAPI", "PyTorch", "PennyLane", "Faster-Whisper", "Supabase", "Flutter"],
     metrics: [
@@ -171,6 +176,8 @@ export const projects: Project[] = [
     category: "AI · HR Tech",
     featured: true,
     repo: "https://github.com/Saket207/nirnaya-ai",
+    live: { url: "https://nirnaya-hr.vercel.app", kind: "app" },
+    video: "https://cdn.jsdelivr.net/gh/Saket207/nirnaya-ai@main/docs/demo.mp4",
     accent: AMBER,
     stack: ["React", "FastAPI", "XGBoost", "SHAP", "ChromaDB", "Groq", "PostgreSQL"],
     metrics: [
@@ -258,6 +265,8 @@ export const projects: Project[] = [
     category: "AI · Blockchain",
     featured: true,
     repo: "https://github.com/Saket207/InsureChain",
+    live: { url: "https://insurechain-app.vercel.app", kind: "tour" },
+    video: "https://cdn.jsdelivr.net/gh/Saket207/InsureChain@main/docs/demo.mp4",
     accent: CORAL,
     stack: ["React", "Flask", "XGBoost", "Solidity", "Hardhat", "Chainlink", "Firebase"],
     metrics: [
@@ -431,6 +440,8 @@ export const projects: Project[] = [
     category: "Vision · Blockchain · Health",
     featured: true,
     repo: "https://github.com/Saket207/UronexaFinal",
+    live: { url: "https://uronexa.vercel.app", kind: "app" },
+    video: "https://cdn.jsdelivr.net/gh/Saket207/UronexaFinal@main/docs/uronexa-demo.mp4",
     accent: PURPLE,
     stack: ["Python", "Flask", "OpenCV", "Solidity", "Hardhat", "Ethers.js", "IPFS"],
     metrics: [
@@ -597,6 +608,8 @@ export const projects: Project[] = [
     category: "AI · Campus",
     featured: false,
     repo: "https://github.com/Saket207/prapti-ai",
+    live: { url: "https://prapti-campus.vercel.app", kind: "tour" },
+    video: "https://cdn.jsdelivr.net/gh/Saket207/prapti-ai@redesign/docs/demo.mp4",
     accent: GREEN,
     stack: ["Next.js", "FastAPI", "CLIP", "OpenCV", "Supabase pgvector", "Brevo"],
     metrics: [
@@ -884,23 +897,32 @@ export const projects: Project[] = [
     num: 11,
     name: "HemaTrust",
     chapter: "Wrong Blood in Tube",
-    oneLiner: "Catches mislabelled blood samples by comparing a new report with the patient's own biological fingerprint.",
+    oneLiner: "Notices when the blood in a tube doesn't belong to the patient on the label, by checking each report against that patient's own history.",
     category: "AI · Healthcare safety",
     featured: false,
-    repo: "https://github.com/Saket207/HemaTrustTest1",
+    repo: "https://github.com/Saket207/HemaTrust",
+    live: { url: "https://hematrust.vercel.app", kind: "demo" },
+    video: "https://cdn.jsdelivr.net/gh/Saket207/HemaTrust@main/docs/demo.mp4",
     accent: CORAL,
-    stack: ["Python", "FastAPI", "Streamlit"],
+    stack: ["React", "TypeScript", "Python", "FastAPI", "PostgreSQL", "Solidity"],
     metrics: [
-      { k: "Checks", v: "history vs new report" },
-      { k: "Output", v: "confidence score" },
-      { k: "Alert", v: "RED halt + reasons" },
+      { k: "Mix-ups found", v: "89.7%" },
+      { k: "Usual delta check", v: "79.1%" },
+      { k: "Tested on", v: "simulated patients" },
     ],
     highlights: [
-      "Builds a 'biological fingerprint' of each patient from their past blood values.",
-      "Overlays every new report on that history and flags physiologically impossible jumps.",
-      "Drops a confidence score and raises a RED alert with the exact values that don't fit, before a transfusion happens.",
+      "Compares a normal blood count with the same patient's earlier results and asks which fits better: the same person, or someone else.",
+      "Wrongly stops 1.07% of correct samples, against 12.15% for the usual delta check. A pathologist always has the last word.",
+      "Reads old lab reports from a PDF or photo in the browser, and keeps a fingerprint of every decision on a blockchain audit trail.",
     ],
-    image: { src: "/img/projects/hematrust-illustration.webp", real: false, alt: "Illustration of the HemaTrust radar and RED alert" },
+    image: { src: "/img/projects/hematrust-case.webp", real: true, alt: "HemaTrust stopping a tube: Locked, this does not look like this patient's blood" },
+    gallery: [
+      { src: "/img/projects/hematrust-home.webp", alt: "HemaTrust home page: Whose blood is in this tube?" },
+      { src: "/img/projects/hematrust-case.webp", alt: "A stopped tube with the reasons and what to do now" },
+      { src: "/img/projects/hematrust-report.webp", alt: "An old lab report read automatically from a file" },
+    ],
+    reel: "hematrust",
+    badge: "New version",
     beats: [
       {
         tag: "THE PROBLEM",
@@ -937,7 +959,7 @@ export const projects: Project[] = [
         sfx: "HALT!",
         env: "lab",
         props: [
-          { t: "screen", p: [0, 1.9, -1.2], s: 1.2, img: "/img/projects/hematrust-illustration.webp" },
+          { t: "screen", p: [0, 1.9, -1.2], s: 1.2, img: "/img/projects/hematrust-case.webp" },
           { t: "stamp", p: [-3.4, 1.4, 0.6], s: 1.3, c: CORAL, a: "pop", label: "HALT" },
           { t: "person", p: [3.4, 0, 1], r: -0.6, c: "#ffffff", a: "talk", s: 0.9 },
         ],
@@ -955,6 +977,7 @@ export const projects: Project[] = [
     category: "Full-Stack · AgriTech",
     featured: false,
     repo: "https://github.com/Saket207/GrainLoop",
+    video: "https://cdn.jsdelivr.net/gh/Saket207/GrainLoop@main/docs/grainloop-demo.mp4",
     accent: GREEN,
     stack: ["React", "Material UI", "Firebase", "data.gov.in API", "OpenWeatherMap", "Twilio"],
     metrics: [
@@ -1026,6 +1049,8 @@ export const projects: Project[] = [
     category: "Full-Stack · AI · FinOps",
     featured: true,
     repo: "https://github.com/Saket207/arthsetu",
+    live: { url: "https://arthsetu-seven.vercel.app", kind: "app" },
+    video: "https://cdn.jsdelivr.net/gh/Saket207/arthsetu@main/docs/arthsetu-demo.mp4",
     accent: BLUE,
     stack: ["Next.js", "TypeScript", "Supabase", "Gemini", "Resend", "Vitest", "Vercel"],
     metrics: [
@@ -1102,6 +1127,9 @@ export const projects: Project[] = [
   },
 ];
 
+/** Button text for a live link. Tours are called tours, never live apps. */
+export const liveLabel = { app: "Live app", demo: "Live demo", tour: "Take the tour" } as const;
+
 export const featured = projects.filter((p) => p.featured);
 
 export const reel: { id: string; title: string; tag: string; text: string; src: string; poster: string; repo: string; full?: string }[] = [
@@ -1114,6 +1142,16 @@ export const reel: { id: string; title: string; tag: string; text: string; src: 
     poster: "/reel/arthsetu.jpg",
     repo: "https://github.com/Saket207/arthsetu",
     full: "https://cdn.jsdelivr.net/gh/Saket207/arthsetu@main/docs/arthsetu-demo.mp4",
+  },
+  {
+    id: "hematrust",
+    title: "HemaTrust: a tube gets stopped",
+    tag: "AI · Healthcare safety · New",
+    text: "A new blood report is checked against the patient's own past. It doesn't fit, so the tube is locked before it can hurt anyone.",
+    src: "/reel/hematrust.mp4",
+    poster: "/reel/hematrust.jpg",
+    repo: "https://github.com/Saket207/HemaTrust",
+    full: "https://cdn.jsdelivr.net/gh/Saket207/HemaTrust@main/docs/demo.mp4",
   },
   {
     id: "uronexa",

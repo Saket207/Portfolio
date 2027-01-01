@@ -11,6 +11,7 @@ export default function Footer() {
           <a href={profile.links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
           <a href={profile.links.leetcode} target="_blank" rel="noreferrer">LeetCode</a>
           <a href={profile.resume} download>Resume</a>
+          <Link href="/#assignments">Internship assignments</Link>
           <Link href="/achievements">Achievements</Link>
           <Link href="/recruiter">Recruiter mode</Link>
         </div>
