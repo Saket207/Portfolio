@@ -4,7 +4,7 @@
  * - one shared window texture per tint, no per-frame allocations
  * - the parent pauses rendering (frameloop "never") when the section is off-screen */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Outlines, Sparkles, Stars, Text, useTexture } from "@react-three/drei";
+import { Outlines, PerformanceMonitor, Sparkles, Stars, Text, useTexture } from "@react-three/drei";
 import { Suspense, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { projects, type Prop } from "@/data/projects";
@@ -56,15 +56,15 @@ function windowTexture(seed: number, tint: string) {
 }
 
 /** One InstancedMesh per tint + one shared inverted-hull outline mesh. */
-function Buildings() {
+function Buildings({ spread }: { spread: number }) {
   const data = useMemo(() => {
     const rnd = seeded(42);
     const out: { x: number; z: number; w: number; h: number; d: number; tex: number }[] = [];
     for (let z = 12; z > -LEN; z -= 4.5) for (const side of [-1, 1]) {
-      out.push({ x: side * (8.5 + rnd() * 3), z: z + rnd() * 1.5, w: 3 + rnd() * 2.5, h: 6 + rnd() * 16, d: 3 + rnd() * 2, tex: Math.floor(rnd() * 4) });
+      out.push({ x: side * (8.5 + spread + rnd() * 3), z: z + rnd() * 1.5, w: 3 + rnd() * 2.5, h: 6 + rnd() * 16, d: 3 + rnd() * 2, tex: Math.floor(rnd() * 4) });
     }
     return out;
-  }, []);
+  }, [spread]);
   const groups = useMemo(() => [0, 1, 2, 3].map((k) => data.filter((b) => b.tex === k)), [data]);
   const mats = useMemo(() => ["#2a2350", "#1d3a4a", "#3a1f3d", "#24304f"].map((c, i) => new THREE.MeshBasicMaterial({ map: windowTexture(17 + i * 31, c) })), []);
   const geo = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
@@ -214,7 +214,7 @@ function NeonFrame({ color, active }: { color: string; active: boolean }) {
   );
 }
 
-function Billboard({ i, active, onOpen }: { i: number; active: boolean; onOpen: (id: string) => void }) {
+function Billboard({ i, active, phone, onOpen }: { i: number; active: boolean; phone: boolean; onOpen: (id: string) => void }) {
   const p = projects[i];
   const tex = useTexture(`/img/covers/${p.id}.webp`);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -267,7 +267,7 @@ function Billboard({ i, active, onOpen }: { i: number; active: boolean; onOpen: 
           <meshBasicMaterial map={tex} toneMapped={false} />
         </mesh>
         <NeonFrame color={p.accent} active={active} />
-        <Text font="/fonts/bungee.woff" fontSize={0.36} color="#FFB020" outlineWidth={0.04} outlineColor={INK} position={[-2.6, 2.45, 0.25]} anchorX="left">
+        <Text visible={!phone} font="/fonts/bungee.woff" fontSize={0.36} color="#FFB020" outlineWidth={0.04} outlineColor={INK} position={[-2.6, 2.45, 0.25]} anchorX="left">
           {`CH.${p.num}`}
         </Text>
         {p.badge && (
@@ -302,10 +302,11 @@ function CameraRig({ pos }: { pos: React.MutableRefObject<number> }) {
     const sx = (i: number) => (i % 2 === 0 ? -1 : 1) * 4.6;
     const bx = sx(i0) * (1 - e) + sx(i1) * e;
     const portrait = size.width / size.height < 0.9;
-    const back = portrait ? 13.5 : 9.5;
+    // Phones: stand back until the whole billboard fits, and aim low so it sits above the dossier card.
+    const back = portrait ? Math.max(13.5, 8.9 / (1.04 * (size.width / size.height))) : 9.5;
     const t = clock.getElapsedTime();
     camera.position.set(bx * 0.45 + Math.sin(t * 0.35) * 0.25, (portrait ? 5.2 : 4.4) + Math.sin(t * 0.5) * 0.12, -f * GAP + back);
-    look.set(bx * 0.95, 5.2, -f * GAP);
+    look.set(bx * 0.95, portrait ? 5.5 - back * 0.212 : 5.2, -f * GAP);
     lookCur.current.lerp(look, k);
     camera.lookAt(lookCur.current);
   });
@@ -313,13 +314,16 @@ function CameraRig({ pos }: { pos: React.MutableRefObject<number> }) {
 }
 
 export default function CityScene({ pos, active, onOpen, running }: { pos: React.MutableRefObject<number>; active: number; onOpen: (id: string) => void; running: boolean }) {
+  const phone = typeof window !== "undefined" && window.matchMedia("(max-width: 860px)").matches;
+  const [dpr, setDpr] = useState<number | [number, number]>(phone ? [1, 2] : [1, 1.5]);
   return (
     <Canvas
       frameloop={running ? "always" : "never"}
-      dpr={[1, 1.5]}
+      dpr={dpr}
       camera={{ fov: 55, position: [0, 4.4, 10], near: 0.5, far: 140 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >
+      {phone && <PerformanceMonitor onDecline={() => setDpr(1.25)} />}
       <color attach="background" args={["#0b0d18"]} />
       <fog attach="fog" args={["#0b0d18", 22, 70]} />
       <ambientLight intensity={0.9} />
@@ -327,10 +331,11 @@ export default function CityScene({ pos, active, onOpen, running }: { pos: React
       <Stars radius={90} depth={40} count={900} factor={4} fade speed={0.4} />
       <mesh position={[0, 30, -120]}><circleGeometry args={[9, 40]} /><meshBasicMaterial color="#FFB020" /></mesh>
       <Street />
-      <Buildings />
+      {/* phones see the street from further back, so the towers step aside to keep each billboard clear */}
+      <Buildings spread={phone ? 3 : 0} />
       <Traffic />
       <Suspense fallback={null}>
-        {projects.map((p, i) => <Billboard key={p.id} i={i} active={i === active} onOpen={onOpen} />)}
+        {projects.map((p, i) => <Billboard key={p.id} i={i} active={i === active} phone={phone} onOpen={onOpen} />)}
       </Suspense>
       <CameraRig pos={pos} />
     </Canvas>

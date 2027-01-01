@@ -16,3 +16,10 @@ export function lockScroll(lock: boolean) {
   if (l) (lock ? l.stop() : l.start());
   document.documentElement.style.overflow = lock ? "hidden" : "";
 }
+
+/** Turns a steady scroll position (0..n) into "rest, move, rest": each stop holds for `hold` of the way at both ends. */
+export function dwell(x: number, hold: number) {
+  const i = Math.floor(x);
+  const t = Math.min(1, Math.max(0, (x - i - hold) / (1 - 2 * hold)));
+  return i + t * t * (3 - 2 * t);
+}

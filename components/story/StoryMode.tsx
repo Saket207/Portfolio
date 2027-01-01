@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { projects, type Project } from "@/data/projects";
+import { liveLabel, projects, type Project } from "@/data/projects";
 import { narration } from "@/data/narration";
 import { lockScroll } from "@/lib/scroll";
 import { GitHubIcon } from "../Icons";
@@ -105,7 +105,7 @@ export default function StoryMode({ project, onClose, onGo }: { project: Project
     <div className="story" role="dialog" aria-modal="true" aria-label={`Chapter ${project.num}: ${project.chapter}`} data-lenis-prevent>
       <div className="story-top">
         <div className="t">
-          <small>ISSUE #207 · CHAPTER {project.num} OF {projects.length} · AUTO-PLAY</small>
+          <small>ISSUE #207 · CHAPTER {project.num} OF {projects.length}<span className="skip-long"> · AUTO-PLAY</span></small>
           {project.name}: &ldquo;{project.chapter}&rdquo;
         </div>
         <div style={{ display: "flex", gap: 8 }}>
@@ -174,7 +174,8 @@ export default function StoryMode({ project, onClose, onGo }: { project: Project
             <button className="btn sm" onClick={() => go(1)} aria-label="Next panel">▶</button>
           ) : (
             <>
-              <a className="btn sm teal" href={project.repo} target="_blank" rel="noreferrer"><GitHubIcon /> Code</a>
+              {project.live && <a className="btn sm teal" href={project.live.url} target="_blank" rel="noreferrer">{liveLabel[project.live.kind]} ↗</a>}
+              <a className={`btn sm ${project.live ? "" : "teal"}`} href={project.repo} target="_blank" rel="noreferrer"><GitHubIcon /> Code</a>
               <button className="btn sm" onClick={() => onGo(next.id)}>Ch. {next.num} ▶</button>
             </>
           )}

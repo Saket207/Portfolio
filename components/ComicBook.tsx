@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { scrollToY } from "@/lib/scroll";
+import { dwell, scrollToY } from "@/lib/scroll";
 import { education, experience, hallOfFame, leadership, patent, profile, roles, skills } from "@/data/profile";
 
 /* ---------- pages ---------- */
@@ -158,7 +158,7 @@ const captions = [
   ["THE ARSENAL", "Every tool here has been used in a shipped project, grouped the same way as my resume."],
   ["MISSIONS & SQUAD", "An internship at Zelosify, and the campus clubs I help run."],
   ["HALL OF FAME", "A first prize, a published patent, and 150+ LeetCode problems."],
-  ["TO BE CONTINUED…", "Keep scrolling for the projects, told as 12 comic chapters."],
+  ["TO BE CONTINUED…", "Keep scrolling for the projects, told as 13 comic chapters."],
 ];
 
 function Face({ page, side, n }: { page: Page; side: "front" | "back"; n: number }) {
@@ -166,7 +166,7 @@ function Face({ page, side, n }: { page: Page; side: "front" | "back"; n: number
   if (page.special === "back") return <BackCover />;
   return (
     <div className={`leaf-face ${side === "back" ? "back" : ""}`}>
-      {page.node}
+      <div className="fit">{page.node}</div>
       <span className="page-num">{n}</span>
     </div>
   );
@@ -178,6 +178,8 @@ export default function ComicBook() {
   const [mStep, setMStep] = useState(0); // mobile: 0..9
   const [mobile, setMobile] = useState(false);
   const touch = useRef<number | null>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const leafRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 860px)");
@@ -202,6 +204,83 @@ export default function ComicBook() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [mobile]);
 
+  // Phones: pages turn with your finger as you scroll, then settle flat on the nearest page.
+  useEffect(() => {
+    if (!mobile) return;
+    const last = pages.length - 1;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let target = 0, cur = -1, raf = 0, idle = 0;
+    const paint = () => {
+      const at = Math.floor(cur + 0.001);
+      leafRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const a = i === last ? 0 : Math.min(1, Math.max(0, cur - i));
+        const lift = Math.sin(a * Math.PI);
+        el.style.transform = `translateZ(${(lift * 40).toFixed(1)}px) rotateY(${(-180 * a).toFixed(2)}deg)`;
+        el.style.zIndex = String(a < 0.5 ? 60 - i : 20 + i);
+        el.style.visibility = Math.abs(i - at) <= 1 ? "visible" : "hidden";
+        el.style.pointerEvents = i === Math.round(cur) ? "auto" : "none";
+        el.style.setProperty("--shade", (lift * 0.45).toFixed(3));
+      });
+      setMStep(Math.min(last, Math.max(0, Math.round(cur))));
+    };
+    const tick = () => {
+      raf = 0;
+      const d = target - cur;
+      cur = reduce || Math.abs(d) < 0.002 ? target : cur + d * 0.2;
+      paint();
+      if (cur !== target) raf = requestAnimationFrame(tick);
+    };
+    const go = (t: number) => { target = t; if (!raf) raf = requestAnimationFrame(tick); };
+    const onScroll = () => {
+      const el = sectionRef.current, st = stickyRef.current;
+      if (!el || !st) return;
+      const p = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / (el.offsetHeight - st.offsetHeight)));
+      const x = Math.min(last, dwell(p * last, 0.2));
+      go(reduce ? Math.round(x) : x);
+      clearTimeout(idle);
+      idle = window.setTimeout(() => go(Math.round(target)), 160);
+    };
+    onScroll();
+    cur = target = Math.round(target);
+    paint();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { cancelAnimationFrame(raf); clearTimeout(idle); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, [mobile]);
+
+  // Phones: size each page's text so it fills the page and nothing is ever cut off.
+  useEffect(() => {
+    if (!mobile) return;
+    const fit = () => leafRefs.current.forEach((leaf) => {
+      const face = leaf?.querySelector<HTMLElement>(".leaf-face"), box = leaf?.querySelector<HTMLElement>(".fit");
+      if (!face || !box) return;
+      const cs = getComputedStyle(face);
+      const room = face.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      let lo = 0.6, hi = 1.3;
+      for (let k = 0; k < 7; k++) {
+        const z = (lo + hi) / 2;
+        box.style.width = `${100 / z}%`;
+        if (box.offsetHeight * z <= room) lo = z; else hi = z;
+      }
+      box.style.width = `${100 / lo}%`;
+      box.style.transform = `scale(${lo})`;
+    });
+    fit();
+    document.fonts?.ready.then(fit);
+    let w = window.innerWidth;
+    const onResize = () => { if (window.innerWidth !== w) { w = window.innerWidth; fit(); } };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [mobile]);
+
+  const turnTo = (i: number) => {
+    const el = sectionRef.current, st = stickyRef.current;
+    if (!el || !st) return;
+    const k = Math.min(pages.length - 1, Math.max(0, i));
+    scrollToY(el.offsetTop + ((el.offsetHeight - st.offsetHeight) * k) / (pages.length - 1), { duration: 0.8 });
+  };
+
   const jump = (s: number) => {
     const el = sectionRef.current;
     if (!el) return;
@@ -216,7 +295,7 @@ export default function ComicBook() {
 
   return (
     <section id="about" ref={sectionRef} className="book-section halftone-dark" aria-label="About Saket">
-      <div className="book-sticky">
+      <div className="book-sticky" ref={stickyRef}>
         <div className="book-caption">
           <span className="kicker">ABOUT · CHAPTER 0</span>
           <h2>{captions[capIdx][0]}</h2>
@@ -244,20 +323,20 @@ export default function ComicBook() {
               })}
             </div>
           ) : (
-            <div>
+            <div className="book-phone">
               <div
                 className="book"
                 onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
                 onTouchEnd={(e) => {
                   if (touch.current == null) return;
                   const dx = e.changedTouches[0].clientX - touch.current;
-                  if (dx < -40) setMStep((s) => Math.min(pages.length - 1, s + 1));
-                  if (dx > 40) setMStep((s) => Math.max(0, s - 1));
+                  if (dx < -40) turnTo(mStep + 1);
+                  if (dx > 40) turnTo(mStep - 1);
                   touch.current = null;
                 }}
               >
                 {pages.map((p, i) => (
-                  <div key={p.key} className={`leaf ${mStep > i ? "flipped" : ""}`} style={{ zIndex: pages.length - i }}>
+                  <div key={p.key} className="leaf" ref={(el) => { leafRefs.current[i] = el; }} style={{ zIndex: 60 - i }}>
                     {p.special === "back" ? (
                       <div className="leaf-face back-cover" style={{ position: "absolute" }}>
                         <BackCoverInner />
@@ -265,13 +344,17 @@ export default function ComicBook() {
                     ) : (
                       <Face page={p} side="front" n={i} />
                     )}
+                    <div className="leaf-face back paper-back" aria-hidden="true"><span>FITRATT<br />COMICS</span></div>
                   </div>
                 ))}
               </div>
               <div className="book-mobile-nav">
-                <button className="btn sm" onClick={() => setMStep((s) => Math.max(0, s - 1))} disabled={mStep === 0} aria-label="Previous page">◀</button>
-                <span className="mono" style={{ fontSize: 12, color: "#9aa1b1" }}>PAGE {mStep + 1} / {pages.length} · SWIPE</span>
-                <button className="btn sm amber" onClick={() => setMStep((s) => Math.min(pages.length - 1, s + 1))} disabled={mStep === pages.length - 1} aria-label="Next page">▶</button>
+                <button className="btn sm" onClick={() => turnTo(mStep - 1)} disabled={mStep === 0} aria-label="Previous page">◀</button>
+                <div className="book-meter" aria-label={`Page ${mStep + 1} of ${pages.length}`}>
+                  <div>{pages.map((q, k) => <i key={q.key} className={k <= mStep ? "on" : ""} />)}</div>
+                  <span>{mStep === 0 ? "SCROLL TO TURN THE PAGE ↓" : `PAGE ${mStep + 1} / ${pages.length}`}</span>
+                </div>
+                <button className="btn sm amber" onClick={() => turnTo(mStep + 1)} disabled={mStep === pages.length - 1} aria-label="Next page">▶</button>
               </div>
             </div>
           )}

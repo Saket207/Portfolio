@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { reel } from "@/data/projects";
+import { liveLabel, projects, reel } from "@/data/projects";
 import { GitHubIcon } from "../Icons";
 import Reveal from "../Reveal";
 
@@ -15,6 +15,7 @@ export default function DemoReel() {
   const ref = useRef<HTMLDivElement>(null);
   const touch = useRef<number | null>(null);
   const clip = reel[i];
+  const live = projects.find((p) => p.id === clip.id)?.live;
   const go = (d: number) => setI((x) => (x + d + reel.length) % reel.length);
 
   useEffect(() => {
@@ -47,6 +48,7 @@ export default function DemoReel() {
             </div>
             <div className="reel-controls">
               <button className="btn sm teal" onClick={() => setFull(true)}>▶ Watch full screen</button>
+              {live && <a className="btn sm amber" href={live.url} target="_blank" rel="noreferrer">{liveLabel[live.kind]} ↗</a>}
               <a className="btn sm" href={clip.repo} target="_blank" rel="noreferrer"><GitHubIcon className="ic" /> Code</a>
               {clip.full && (
                 <a className="btn sm coral" href={clip.full} target="_blank" rel="noreferrer">🎧 Full demo with voice</a>

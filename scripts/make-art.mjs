@@ -153,7 +153,7 @@ const projects = [
   ["logiclab-pro", 8, "LogicLab Pro", "Lost in the Truth Table", C.amber, "logiclab-pro-screenshot"],
   ["trustledger", 9, "TrustLedger", "The Fake Degree", C.green, "trustledger-still-3"],
   ["chain-of-custody", 10, "Chain of Custody", "Who Swapped the Box?", C.blue, "chain-of-custody-still-1"],
-  ["hematrust", 11, "HemaTrust", "Wrong Blood in Tube", C.coral, "hematrust-illustration"],
+  ["hematrust", 11, "HemaTrust", "Wrong Blood in Tube", C.coral, "hematrust-case"],
   ["grainloop", 12, "GrainLoop", "Before the Chain", C.green, "grainloop-illustration"],
 ];
 
